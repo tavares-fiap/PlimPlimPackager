@@ -3,15 +3,14 @@ import P3Header from "@/components/P3Header";
 import FilterPanel from "@/components/FilterPanel";
 import ResultsTable from "@/components/ResultsTable";
 import FloatingFooter from "@/components/FloatingFooter";
-import { mockMetadata, MetadataItem, MetadataType, METADATA_TYPE_OPTIONS } from "@/data/mockMetadata";
-import { generatePackageXml, downloadXml } from "@/lib/packageXml";
+import { MetadataItem, MetadataType, METADATA_TYPE_OPTIONS } from "@/data/mockMetadata";
+import { downloadXml } from "@/lib/packageXml";
 import { useToast } from "@/hooks/use-toast";
 
 const Index = () => {
   const { toast } = useToast();
 
-  // State — ready to swap mock for API fetch
-  const [data, setData] = useState<MetadataItem[]>(mockMetadata);
+  const [data, setData] = useState<MetadataItem[]>([]);
   const [connected, setConnected] = useState(false);
   const [scanning, setScanning] = useState(false);
 
@@ -44,25 +43,116 @@ const Index = () => {
   const handleScan = async () => {
     setScanning(true);
     setConnected(false);
-    // Simulate API call — replace with fetch() to your backend
-    await new Promise((r) => setTimeout(r, 1500));
-    setData(mockMetadata);
-    setConnected(true);
-    setScanning(false);
-    toast({
-      title: "Scan concluído",
-      description: `${mockMetadata.length} componentes encontrados na org.`,
-    });
+    try {
+      const res = await fetch("/api/scan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          types: selectedTypes,
+          lastModifiedByName: developerName || undefined,
+          dateFrom: dateRange.from ? dateRange.from.toISOString() : undefined,
+          dateTo: dateRange.to ? dateRange.to.toISOString() : undefined,
+        }),
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/auth/login";
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error("Falha ao escanear a org.");
+      }
+
+      const payload = await res.json();
+      const items = Array.isArray(payload.items) ? payload.items : [];
+
+      const mapped: MetadataItem[] = items.map((item: any) => {
+        const createdDate = item.createdDate ? new Date(item.createdDate) : null;
+        const modifiedDate = item.lastModifiedDate ? new Date(item.lastModifiedDate) : null;
+        const status =
+          createdDate && modifiedDate && createdDate.getTime() === modifiedDate.getTime()
+            ? "Created"
+            : "Changed";
+
+        return {
+          id: item.id || `${item.type}:${item.fullName}`,
+          apiName: item.fullName || item.apiName || item.member || "Unknown",
+          type: item.type as MetadataType,
+          status,
+          lastModifiedBy: item.lastModifiedByName || item.createdByName || "Unknown",
+          date: item.lastModifiedDate || item.createdDate || new Date().toISOString(),
+          componentId: item.id || "-",
+        };
+      });
+
+      setSelectedIds(new Set());
+      setData(mapped);
+      setConnected(true);
+      toast({
+        title: "Scan concluído",
+        description: `${mapped.length} componentes encontrados na org.`,
+      });
+    } catch (error) {
+      console.error(error);
+      setConnected(false);
+      toast({
+        title: "Erro ao escanear",
+        description: "Não foi possível obter os metadados da org.",
+        variant: "destructive",
+      });
+    } finally {
+      setScanning(false);
+    }
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     const selected = data.filter((item) => selectedIds.has(item.id));
-    const xml = generatePackageXml(selected);
-    downloadXml(xml);
-    toast({
-      title: "package.xml gerado!",
-      description: `Download iniciado com ${selected.length} componente${selected.length !== 1 ? "s" : ""}.`,
-    });
+    if (selected.length === 0) {
+      toast({
+        title: "Nenhum item selecionado",
+        description: "Selecione ao menos um componente para gerar o package.xml.",
+      });
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/generate-xml", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          items: selected.map((item) => ({
+            type: item.type,
+            member: item.apiName,
+          })),
+        }),
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/auth/login";
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error("Falha ao gerar o package.xml.");
+      }
+
+      const payload = await res.json();
+      downloadXml(payload.xml);
+      toast({
+        title: "package.xml gerado!",
+        description: `Download iniciado com ${selected.length} componente${selected.length !== 1 ? "s" : ""}.`,
+      });
+    } catch (error) {
+      console.error(error);
+      toast({
+        title: "Erro ao gerar XML",
+        description: "Não foi possível gerar o package.xml.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
