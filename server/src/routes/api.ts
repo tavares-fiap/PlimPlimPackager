@@ -32,8 +32,14 @@ apiRouter.post("/scan", async (req, res, next) => {
       dateTo,
     });
 
-    console.log("items:", items.length);
-    console.log("payload bytes:", Buffer.byteLength(JSON.stringify(items)));
+    const payloadBytes = Buffer.byteLength(JSON.stringify(items));
+    req.log?.info(
+      {
+        items: items.length,
+        payloadBytes
+      },
+      "Scan completed"
+    );
 
     res.json({ items });
   } catch (error) {

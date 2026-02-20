@@ -1,10 +1,11 @@
 import { createApp } from "./app.js";
 import { env, assertRequiredEnv } from "./utils/env.js";
+import { logger } from "./utils/logger.js";
 
 assertRequiredEnv();
 
 const app = createApp();
 
 app.listen(env.port, () => {
-  console.log(`PlimPlimPackager server listening on :${env.port}`);
+  logger.info({ port: env.port }, "Server listening");
 });

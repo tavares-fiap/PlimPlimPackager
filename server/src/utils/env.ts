@@ -11,7 +11,10 @@ export const env = {
   sfLoginUrl: process.env.SF_LOGIN_URL || "https://login.salesforce.com",
   sfApiVersion: process.env.SF_API_VERSION || "58.0",
   corsOrigin: process.env.CORS_ORIGIN || "http://localhost:8080",
-  nodeEnv: process.env.NODE_ENV || "development"
+  nodeEnv: process.env.NODE_ENV || "development",
+  logLevel: process.env.LOG_LEVEL || "info",
+  serviceName: process.env.SERVICE_NAME || "plimplimpackager-server",
+  requestIdHeader: process.env.REQUEST_ID_HEADER || "x-request-id"
 };
 
 export function assertRequiredEnv() {

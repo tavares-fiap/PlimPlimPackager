@@ -4,6 +4,9 @@ import cors from "cors";
 import { authRouter } from "./routes/auth.js";
 import { apiRouter } from "./routes/api.js";
 import { env } from "./utils/env.js";
+import { requestContext } from "./middleware/requestContext.js";
+import { requestLogger } from "./middleware/requestLogger.js";
+import { logger, serializeError } from "./utils/logger.js";
 
 declare module "express-session" {
   interface SessionData {
@@ -27,6 +30,9 @@ export function createApp() {
     })
   );
 
+  app.use(requestContext);
+  app.use(requestLogger);
+
   app.use(express.json({ limit: "1mb" }));
 
   app.use(
@@ -45,8 +51,15 @@ export function createApp() {
   app.use("/auth", authRouter);
   app.use("/api", apiRouter);
 
-  app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    console.error(err);
+  app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    const log = req.log ?? logger;
+    log.error(
+      {
+        err: serializeError(err),
+        requestId: req.requestId
+      },
+      "Unhandled error"
+    );
     res.status(500).json({ error: "Internal server error" });
   });
 
