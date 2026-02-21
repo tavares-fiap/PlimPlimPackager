@@ -31,7 +31,7 @@ authRouter.get("/callback", async (req, res, next) => {
     };
 
     req.log?.info({ provider: "salesforce" }, "OAuth login completed");
-    res.redirect("http://localhost:8080/");
+    res.redirect("http://localhost:8080/?login=success");
   } catch (error) {
     next(error);
   }

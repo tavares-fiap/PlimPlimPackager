@@ -17,6 +17,8 @@ interface FilterPanelProps {
   onDateRangeChange: (range: { from?: Date; to?: Date }) => void;
   selectedTypes: MetadataType[];
   onSelectedTypesChange: (types: MetadataType[]) => void;
+  authenticated: boolean;
+  onConnect: () => void;
   onScan: () => void;
   scanning: boolean;
 }
@@ -36,6 +38,8 @@ const FilterPanel = ({
   onDateRangeChange,
   selectedTypes,
   onSelectedTypesChange,
+  authenticated,
+  onConnect,
   onScan,
   scanning,
 }: FilterPanelProps) => {
@@ -132,10 +136,17 @@ const FilterPanel = ({
         </div>
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-3">
+        <Button
+          onClick={onConnect}
+          variant="outline"
+          className="border-border bg-secondary text-foreground hover:bg-secondary/80"
+        >
+          {authenticated ? "Reconectar" : "Conectar"}
+        </Button>
         <Button
           onClick={onScan}
-          disabled={scanning}
+          disabled={scanning || !authenticated}
           className="gradient-globo text-primary-foreground font-semibold px-6 hover:opacity-90 transition-opacity border-0"
         >
           <ScanSearch className="w-4 h-4 mr-2" />

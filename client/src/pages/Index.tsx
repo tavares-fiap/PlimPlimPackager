@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import P3Header from "@/components/P3Header";
 import FilterPanel from "@/components/FilterPanel";
 import ResultsTable from "@/components/ResultsTable";
@@ -11,7 +11,7 @@ const Index = () => {
   const { toast } = useToast();
 
   const [data, setData] = useState<MetadataItem[]>([]);
-  const [connected, setConnected] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
   const [scanning, setScanning] = useState(false);
 
   // Filters
@@ -40,9 +40,75 @@ const Index = () => {
     });
   }, [data, developerName, selectedTypes, dateRange]);
 
+  const checkSession = useCallback(async () => {
+    try {
+      const res = await fetch("/api/session", {
+        credentials: "include",
+      });
+      if (!res.ok) {
+        setAuthenticated(false);
+        return false;
+      }
+      const payload = await res.json();
+      const isAuthenticated = Boolean(payload.authenticated);
+      setAuthenticated(isAuthenticated);
+      return isAuthenticated;
+    } catch (error) {
+      console.error(error);
+      setAuthenticated(false);
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    const run = async () => {
+      const isAuthenticated = await checkSession();
+      if (!isMounted) return;
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("login") === "success") {
+        if (isAuthenticated) {
+          toast({
+            title: "Login realizado",
+            description: "Você já pode escanear a org.",
+          });
+        }
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+    };
+    run();
+    return () => {
+      isMounted = false;
+    };
+  }, [checkSession, toast]);
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        checkSession();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, [checkSession]);
+
+  const handleConnect = () => {
+    window.location.href = "/auth/login";
+  };
+
   const handleScan = async () => {
+    if (!authenticated) {
+      toast({
+        title: "Conecte-se para escanear",
+        description: "Clique em Conectar para autenticar no Salesforce.",
+      });
+      return;
+    }
+
     setScanning(true);
-    setConnected(false);
     try {
       const res = await fetch("/api/scan", {
         method: "POST",
@@ -57,7 +123,11 @@ const Index = () => {
       });
 
       if (res.status === 401) {
-        window.location.href = "/auth/login";
+        setAuthenticated(false);
+        toast({
+          title: "Sessão expirada",
+          description: "Clique em Conectar para autenticar novamente.",
+        });
         return;
       }
 
@@ -89,14 +159,12 @@ const Index = () => {
 
       setSelectedIds(new Set());
       setData(mapped);
-      setConnected(true);
       toast({
         title: "Scan concluído",
         description: `${mapped.length} componentes encontrados na org.`,
       });
     } catch (error) {
       console.error(error);
-      setConnected(false);
       toast({
         title: "Erro ao escanear",
         description: "Não foi possível obter os metadados da org.",
@@ -131,7 +199,11 @@ const Index = () => {
       });
 
       if (res.status === 401) {
-        window.location.href = "/auth/login";
+        setAuthenticated(false);
+        toast({
+          title: "Sessão expirada",
+          description: "Clique em Conectar para autenticar novamente.",
+        });
         return;
       }
 
@@ -157,7 +229,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <P3Header connected={connected} />
+      <P3Header authenticated={authenticated} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         <FilterPanel
@@ -167,6 +239,8 @@ const Index = () => {
           onDateRangeChange={setDateRange}
           selectedTypes={selectedTypes}
           onSelectedTypesChange={setSelectedTypes}
+          authenticated={authenticated}
+          onConnect={handleConnect}
           onScan={handleScan}
           scanning={scanning}
         />
