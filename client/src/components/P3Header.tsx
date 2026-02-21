@@ -3,9 +3,12 @@ import { Badge } from "@/components/ui/badge";
 
 interface P3HeaderProps {
   authenticated: boolean;
+  instanceLabel?: string | null;
 }
 
-const P3Header = ({ authenticated }: P3HeaderProps) => {
+const P3Header = ({ authenticated, instanceLabel }: P3HeaderProps) => {
+  const statusLabel =
+    authenticated && instanceLabel ? `Conectado · ${instanceLabel}` : authenticated ? "Conectado" : "Desconectado";
   return (
     <header className="flex items-center justify-between px-6 py-4 border-b border-border glass-surface">
       <div className="flex items-center gap-3">
@@ -33,7 +36,7 @@ const P3Header = ({ authenticated }: P3HeaderProps) => {
         }`}
       >
         {authenticated ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
-        {authenticated ? "Conectado" : "Desconectado"}
+        {statusLabel}
       </Badge>
     </header>
   );

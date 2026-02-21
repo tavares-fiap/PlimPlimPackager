@@ -10,7 +10,11 @@ apiRouter.get("/health", (_req, res) => {
 });
 
 apiRouter.get("/session", (req, res) => {
-  res.json({ authenticated: Boolean(req.session.salesforce) });
+  const sfSession = req.session.salesforce;
+  res.json({
+    authenticated: Boolean(sfSession),
+    instanceUrl: sfSession?.instanceUrl || null,
+  });
 });
 
 apiRouter.post("/scan", async (req, res, next) => {

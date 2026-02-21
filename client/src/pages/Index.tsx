@@ -12,6 +12,7 @@ const Index = () => {
 
   const [data, setData] = useState<MetadataItem[]>([]);
   const [authenticated, setAuthenticated] = useState(false);
+  const [instanceUrl, setInstanceUrl] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
 
   // Filters
@@ -47,15 +48,18 @@ const Index = () => {
       });
       if (!res.ok) {
         setAuthenticated(false);
+        setInstanceUrl(null);
         return false;
       }
       const payload = await res.json();
       const isAuthenticated = Boolean(payload.authenticated);
       setAuthenticated(isAuthenticated);
+      setInstanceUrl(isAuthenticated ? payload.instanceUrl || null : null);
       return isAuthenticated;
     } catch (error) {
       console.error(error);
       setAuthenticated(false);
+      setInstanceUrl(null);
       return false;
     }
   }, []);
@@ -99,6 +103,16 @@ const Index = () => {
     window.location.href = "/auth/login";
   };
 
+  const instanceLabel = useMemo(() => {
+    if (!instanceUrl) return null;
+    try {
+      const host = new URL(instanceUrl).hostname;
+      return host.split(".")[0] || null;
+    } catch {
+      return null;
+    }
+  }, [instanceUrl]);
+
   const handleScan = async () => {
     if (!authenticated) {
       toast({
@@ -124,6 +138,7 @@ const Index = () => {
 
       if (res.status === 401) {
         setAuthenticated(false);
+        setInstanceUrl(null);
         toast({
           title: "Sessão expirada",
           description: "Clique em Conectar para autenticar novamente.",
@@ -200,6 +215,7 @@ const Index = () => {
 
       if (res.status === 401) {
         setAuthenticated(false);
+        setInstanceUrl(null);
         toast({
           title: "Sessão expirada",
           description: "Clique em Conectar para autenticar novamente.",
@@ -229,7 +245,7 @@ const Index = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <P3Header authenticated={authenticated} />
+      <P3Header authenticated={authenticated} instanceLabel={instanceLabel} />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
         <FilterPanel

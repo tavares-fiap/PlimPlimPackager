@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Search, CalendarIcon, ScanSearch } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -144,14 +144,25 @@ const FilterPanel = ({
         >
           {authenticated ? "Reconectar" : "Conectar"}
         </Button>
-        <Button
-          onClick={onScan}
-          disabled={scanning || !authenticated}
-          className="gradient-globo text-primary-foreground font-semibold px-6 hover:opacity-90 transition-opacity border-0"
-        >
-          <ScanSearch className="w-4 h-4 mr-2" />
-          {scanning ? "Escaneando..." : "Escanear Org"}
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-flex">
+              <Button
+                onClick={onScan}
+                disabled={scanning || !authenticated}
+                className="gradient-globo text-primary-foreground font-semibold px-6 hover:opacity-90 transition-opacity border-0"
+              >
+                <ScanSearch className="w-4 h-4 mr-2" />
+                {scanning ? "Escaneando..." : "Escanear Org"}
+              </Button>
+            </span>
+          </TooltipTrigger>
+          {!authenticated && (
+            <TooltipContent side="top">
+              Conecte-se para escanear a org.
+            </TooltipContent>
+          )}
+        </Tooltip>
       </div>
     </div>
   );
