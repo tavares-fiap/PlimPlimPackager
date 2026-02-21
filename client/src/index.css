@@ -69,6 +69,35 @@
 }
 
 @layer utilities {
+  .scan-progress-bar {
+    position: relative;
+    height: 0.5rem;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: hsl(var(--secondary));
+  }
+  .scan-progress-indeterminate {
+    position: absolute;
+    top: 0;
+    left: -40%;
+    height: 100%;
+    width: 40%;
+    border-radius: 9999px;
+    animation: scan-progress-slide 1.4s ease-in-out infinite;
+  }
+  @keyframes scan-progress-slide {
+    0% {
+      transform: translateX(0);
+    }
+    50% {
+      transform: translateX(180%);
+    }
+    100% {
+      transform: translateX(360%);
+    }
+  }
+
   .gradient-globo {
     background: var(--gradient-globo);
   }

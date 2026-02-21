@@ -2,6 +2,8 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import P3Header from "@/components/P3Header";
 import FilterPanel from "@/components/FilterPanel";
 import ResultsTable from "@/components/ResultsTable";
+import ResultsTableSkeleton from "@/components/ResultsTableSkeleton";
+import ScanProgress from "@/components/ScanProgress";
 import FloatingFooter from "@/components/FloatingFooter";
 import { MetadataItem, MetadataType, METADATA_TYPE_OPTIONS } from "@/data/mockMetadata";
 import { downloadXml } from "@/lib/packageXml";
@@ -261,11 +263,17 @@ const Index = () => {
           scanning={scanning}
         />
 
-        <ResultsTable
-          data={filteredData}
-          selectedIds={selectedIds}
-          onSelectionChange={setSelectedIds}
-        />
+        {scanning ? <ScanProgress /> : null}
+
+        {scanning ? (
+          <ResultsTableSkeleton />
+        ) : (
+          <ResultsTable
+            data={filteredData}
+            selectedIds={selectedIds}
+            onSelectionChange={setSelectedIds}
+          />
+        )}
       </main>
 
       <FloatingFooter selectedCount={selectedIds.size} onGenerate={handleGenerate} />
