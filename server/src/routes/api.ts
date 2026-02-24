@@ -25,7 +25,7 @@ apiRouter.post("/scan", async (req, res, next) => {
       return;
     }
 
-    const { types, lastModifiedByName, dateFrom, dateTo } = req.body || {};
+    const { types, userName, dateFrom, dateTo } = req.body || {};
     if (!Array.isArray(types) || types.length === 0) {
       res.status(400).json({ error: "types must be a non-empty array" });
       return;
@@ -35,7 +35,7 @@ apiRouter.post("/scan", async (req, res, next) => {
 
     const items = await scanMetadata(conn, {
       types,
-      lastModifiedByName,
+      userName,
       dateFrom,
       dateTo,
     });
@@ -44,9 +44,9 @@ apiRouter.post("/scan", async (req, res, next) => {
     req.log?.info(
       {
         items: items.length,
-        payloadBytes
+        payloadBytes,
       },
-      "Scan completed"
+      "Scan completed",
     );
 
     res.json({ items });

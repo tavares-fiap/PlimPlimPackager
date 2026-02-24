@@ -1,5 +1,4 @@
-import type { Connection } from "jsforce";
-import type { MetadataFileProperties } from "jsforce";
+import type { Connection, MetadataFileProperties } from "jsforce";
 import { chunk } from "../utils/collections.js";
 import { normalizeDate } from "../utils/date-util.js";
 import { MetadataScanFilters } from "../types/metadata.js";
@@ -31,9 +30,9 @@ function matchesFilters(
     const itemCreatedDate = item.createdDate
       ? new Date(item.createdDate)
       : null;
-    // Usa a data mais recente para filtro. (Ex: Se Luiz criou objeto em 1850, mas Aleixo mexeu no objeto em 2020, esse objeto passa, 
+    // Usa a data mais recente para filtro. (Ex: Se Luiz criou objeto em 1850, mas Aleixo mexeu no objeto em 2020, esse objeto passa,
     // devemos colocar o lastmodifiedname no front.)
-      const itemDate = itemModifiedDate || itemCreatedDate;
+    const itemDate = itemModifiedDate || itemCreatedDate;
     if (!itemDate || Number.isNaN(itemDate.getTime())) return false;
     if (from && itemDate < from) return false;
     if (to && itemDate > to) return false;

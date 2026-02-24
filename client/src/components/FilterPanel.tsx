@@ -2,9 +2,17 @@ import { useState } from "react";
 import { Search, CalendarIcon, ScanSearch } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
@@ -81,7 +89,7 @@ const FilterPanel = ({
                 variant="outline"
                 className={cn(
                   "w-full justify-start text-left font-normal bg-secondary border-border",
-                  !dateRange.from && "text-muted-foreground"
+                  !dateRange.from && "text-muted-foreground",
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
@@ -126,7 +134,7 @@ const FilterPanel = ({
                   "px-3 py-1.5 rounded-md text-xs font-medium transition-all border",
                   selectedTypes.includes(type)
                     ? `${typeColorMap[type]} border-current`
-                    : "bg-secondary text-muted-foreground border-border hover:text-foreground"
+                    : "bg-secondary text-muted-foreground border-border hover:text-foreground",
                 )}
               >
                 {type}

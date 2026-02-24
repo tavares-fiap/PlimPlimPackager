@@ -158,6 +158,7 @@ const Index = () => {
     }
 
     if (
+      dateRange.from &&
       dateRange.to &&
       Math.abs(dateRange.to.getTime() - dateRange.from.getTime()) >
         90 * 24 * 60 * 60 * 1000

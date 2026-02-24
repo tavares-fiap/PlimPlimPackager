@@ -8,7 +8,7 @@ authRouter.get("/login", (req, res) => {
   const oauth2 = createOAuth2();
   const authUrl = oauth2.getAuthorizationUrl({
     scope: "api refresh_token",
-    state: req.sessionID
+    state: req.sessionID,
   });
   res.redirect(authUrl);
 });
@@ -27,7 +27,7 @@ authRouter.get("/callback", async (req, res, next) => {
     req.session.salesforce = {
       accessToken: conn.access_token,
       instanceUrl: conn.instance_url,
-      refreshToken: conn.refresh_token
+      refreshToken: conn.refresh_token,
     };
 
     req.log?.info({ provider: "salesforce" }, "OAuth login completed");
