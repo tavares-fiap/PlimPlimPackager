@@ -29,7 +29,11 @@ const typeClassMap: Record<MetadataType, string> = {
   CustomObject: "badge-type-object",
 };
 
-const ResultsTable = ({ data, selectedIds, onSelectionChange }: ResultsTableProps) => {
+const ResultsTable = ({
+  data,
+  selectedIds,
+  onSelectionChange,
+}: ResultsTableProps) => {
   const [search, setSearch] = useState("");
   const [sortAsc, setSortAsc] = useState(false);
 
@@ -41,7 +45,8 @@ const ResultsTable = ({ data, selectedIds, onSelectionChange }: ResultsTableProp
         (i) =>
           i.apiName.toLowerCase().includes(q) ||
           i.type.toLowerCase().includes(q) ||
-          i.lastModifiedBy.toLowerCase().includes(q)
+          i.lastModifiedBy.toLowerCase().includes(q) ||
+          i.createdBy.toLowerCase().includes(q),
       );
     }
     items = [...items].sort((a, b) => {
@@ -52,7 +57,8 @@ const ResultsTable = ({ data, selectedIds, onSelectionChange }: ResultsTableProp
     return items;
   }, [data, search, sortAsc]);
 
-  const allSelected = filtered.length > 0 && filtered.every((i) => selectedIds.has(i.id));
+  const allSelected =
+    filtered.length > 0 && filtered.every((i) => selectedIds.has(i.id));
 
   const toggleAll = () => {
     if (allSelected) {
@@ -94,10 +100,21 @@ const ResultsTable = ({ data, selectedIds, onSelectionChange }: ResultsTableProp
             <TableHead className="w-10">
               <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
             </TableHead>
-            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">API Name</TableHead>
-            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">Tipo</TableHead>
-            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">Status</TableHead>
-            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">Modified By</TableHead>
+            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">
+              API Name
+            </TableHead>
+            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">
+              Tipo
+            </TableHead>
+            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">
+              Status
+            </TableHead>
+            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">
+              Modified By
+            </TableHead>
+            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">
+              Created By
+            </TableHead>
             <TableHead
               className="text-muted-foreground text-xs uppercase tracking-wider cursor-pointer select-none"
               onClick={() => setSortAsc(!sortAsc)}
@@ -107,7 +124,9 @@ const ResultsTable = ({ data, selectedIds, onSelectionChange }: ResultsTableProp
                 <ArrowUpDown className="w-3 h-3" />
               </span>
             </TableHead>
-            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">Component ID</TableHead>
+            <TableHead className="text-muted-foreground text-xs uppercase tracking-wider">
+              Component ID
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -123,9 +142,13 @@ const ResultsTable = ({ data, selectedIds, onSelectionChange }: ResultsTableProp
                   onCheckedChange={() => toggleOne(item.id)}
                 />
               </TableCell>
-              <TableCell className="font-mono text-sm text-foreground">{item.apiName}</TableCell>
+              <TableCell className="font-mono text-sm text-foreground">
+                {item.apiName}
+              </TableCell>
               <TableCell>
-                <span className={`inline-block px-2.5 py-1 rounded-md text-xs font-medium ${typeClassMap[item.type]}`}>
+                <span
+                  className={`inline-block px-2.5 py-1 rounded-md text-xs font-medium ${typeClassMap[item.type]}`}
+                >
                   {item.type}
                 </span>
               </TableCell>
@@ -141,16 +164,28 @@ const ResultsTable = ({ data, selectedIds, onSelectionChange }: ResultsTableProp
                   {item.status}
                 </Badge>
               </TableCell>
-              <TableCell className="text-sm text-secondary-foreground">{item.lastModifiedBy}</TableCell>
               <TableCell className="text-sm text-secondary-foreground">
-                {format(new Date(item.date), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                {item.lastModifiedBy}
               </TableCell>
-              <TableCell className="font-mono text-xs text-muted-foreground">{item.componentId}</TableCell>
+              <TableCell className="text-sm text-secondary-foreground">
+                {item.createdBy}
+              </TableCell>
+              <TableCell className="text-sm text-secondary-foreground">
+                {format(new Date(item.date), "dd/MM/yyyy HH:mm", {
+                  locale: ptBR,
+                })}
+              </TableCell>
+              <TableCell className="font-mono text-xs text-muted-foreground">
+                {item.componentId}
+              </TableCell>
             </TableRow>
           ))}
           {filtered.length === 0 && (
             <TableRow>
-              <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
+              <TableCell
+                colSpan={7}
+                className="text-center py-12 text-muted-foreground"
+              >
                 Nenhum metadado encontrado.
               </TableCell>
             </TableRow>

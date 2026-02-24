@@ -5,7 +5,11 @@ import ResultsTable from "@/components/ResultsTable";
 import ResultsTableSkeleton from "@/components/ResultsTableSkeleton";
 import ScanProgress from "@/components/ScanProgress";
 import FloatingFooter from "@/components/FloatingFooter";
-import { MetadataItem, MetadataType, METADATA_TYPE_OPTIONS } from "@/data/mockMetadata";
+import {
+  MetadataItem,
+  MetadataType,
+  METADATA_TYPE_OPTIONS,
+} from "@/data/mockMetadata";
 import { downloadXml } from "@/lib/packageXml";
 import { useToast } from "@/hooks/use-toast";
 
@@ -20,7 +24,9 @@ const Index = () => {
   // Filters
   const [developerName, setDeveloperName] = useState("");
   const [dateRange, setDateRange] = useState<{ from?: Date; to?: Date }>({});
-  const [selectedTypes, setSelectedTypes] = useState<MetadataType[]>([...METADATA_TYPE_OPTIONS]);
+  const [selectedTypes, setSelectedTypes] = useState<MetadataType[]>([
+    ...METADATA_TYPE_OPTIONS,
+  ]);
 
   // Selection
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -28,7 +34,13 @@ const Index = () => {
   // Filtered data
   const filteredData = useMemo(() => {
     return data.filter((item) => {
-      if (developerName && !item.lastModifiedBy.toLowerCase().includes(developerName.toLowerCase())) {
+      if (
+        developerName &&
+        !item.lastModifiedBy
+          .toLowerCase()
+          .includes(developerName.toLowerCase()) &&
+        !item.createdBy.toLowerCase().includes(developerName.toLowerCase())
+      ) {
         return false;
       }
       if (!selectedTypes.includes(item.type)) {
@@ -79,7 +91,11 @@ const Index = () => {
             description: "Você já pode escanear a org.",
           });
         }
-        window.history.replaceState({}, document.title, window.location.pathname);
+        window.history.replaceState(
+          {},
+          document.title,
+          window.location.pathname,
+        );
       }
     };
     run();
@@ -124,6 +140,39 @@ const Index = () => {
       return;
     }
 
+    const today = new Date();
+
+    if (
+      dateRange.from &&
+      !dateRange.to &&
+      Math.abs(today.getTime() - dateRange.from.getTime()) >
+        90 * 24 * 60 * 60 * 1000
+    ) {
+      toast({
+        title: "Período muito longo",
+        description:
+          "A data de início muito antiga. Caso queira uma data de início mais antiga, defina uma data final com range máximo de 90 dias, ou deixe o campo vazio para usar a data máxima permitida (90 dias atrás)",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (
+      dateRange.to &&
+      Math.abs(dateRange.to.getTime() - dateRange.from.getTime()) >
+        90 * 24 * 60 * 60 * 1000
+    ) {
+      toast({
+        title: "Período muito longo",
+        description: "O período máximo permitido é de 90 dias.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const maxRange = new Date();
+    maxRange.setDate(maxRange.getDate() - 90);
+
     setScanning(true);
     try {
       const res = await fetch("/api/scan", {
@@ -132,9 +181,13 @@ const Index = () => {
         credentials: "include",
         body: JSON.stringify({
           types: selectedTypes,
-          lastModifiedByName: developerName || undefined,
-          dateFrom: dateRange.from ? dateRange.from.toISOString() : undefined,
-          dateTo: dateRange.to ? dateRange.to.toISOString() : undefined,
+          userName: developerName || undefined,
+          dateFrom: dateRange.from
+            ? dateRange.from.toISOString()
+            : maxRange.toISOString(),
+          dateTo: dateRange.to
+            ? dateRange.to.toISOString()
+            : today.toISOString(),
         }),
       });
 
@@ -156,10 +209,16 @@ const Index = () => {
       const items = Array.isArray(payload.items) ? payload.items : [];
 
       const mapped: MetadataItem[] = items.map((item: any) => {
-        const createdDate = item.createdDate ? new Date(item.createdDate) : null;
-        const modifiedDate = item.lastModifiedDate ? new Date(item.lastModifiedDate) : null;
+        const createdDate = item.createdDate
+          ? new Date(item.createdDate)
+          : null;
+        const modifiedDate = item.lastModifiedDate
+          ? new Date(item.lastModifiedDate)
+          : null;
         const status =
-          createdDate && modifiedDate && createdDate.getTime() === modifiedDate.getTime()
+          createdDate &&
+          modifiedDate &&
+          createdDate.getTime() === modifiedDate.getTime()
             ? "Created"
             : "Changed";
 
@@ -168,8 +227,12 @@ const Index = () => {
           apiName: item.fullName || item.apiName || item.member || "Unknown",
           type: item.type as MetadataType,
           status,
-          lastModifiedBy: item.lastModifiedByName || item.createdByName || "Unknown",
-          date: item.lastModifiedDate || item.createdDate || new Date().toISOString(),
+          lastModifiedBy: item.lastModifiedByName || "Unknown",
+          createdBy: item.createdByName || "Unknown",
+          date:
+            item.lastModifiedDate ||
+            item.createdDate ||
+            new Date().toISOString(),
           componentId: item.id || "-",
         };
       });
@@ -197,7 +260,8 @@ const Index = () => {
     if (selected.length === 0) {
       toast({
         title: "Nenhum item selecionado",
-        description: "Selecione ao menos um componente para gerar o package.xml.",
+        description:
+          "Selecione ao menos um componente para gerar o package.xml.",
       });
       return;
     }
@@ -276,7 +340,10 @@ const Index = () => {
         )}
       </main>
 
-      <FloatingFooter selectedCount={selectedIds.size} onGenerate={handleGenerate} />
+      <FloatingFooter
+        selectedCount={selectedIds.size}
+        onGenerate={handleGenerate}
+      />
     </div>
   );
 };
