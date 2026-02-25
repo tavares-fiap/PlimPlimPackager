@@ -14,7 +14,8 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   logLevel: process.env.LOG_LEVEL || "info",
   serviceName: process.env.SERVICE_NAME || "plimplimpackager-server",
-  requestIdHeader: process.env.REQUEST_ID_HEADER || "x-request-id"
+  requestIdHeader: process.env.REQUEST_ID_HEADER || "x-request-id",
+  maxDateRangeDays: Number(process.env.MAX_DATE_RANGE_DAYS || 90),
 };
 
 export function assertRequiredEnv() {
