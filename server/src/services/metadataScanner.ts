@@ -1,44 +1,9 @@
-import type { Connection, MetadataFileProperties } from "jsforce";
+import type { Connection } from "jsforce";
 import { chunk } from "../utils/collections.js";
 import { normalizeDate } from "../utils/date-util.js";
 import { MetadataScanFilters } from "../types/metadata.js";
-
-function matchesFilters(
-  item: MetadataFileProperties,
-  filters: MetadataScanFilters,
-): boolean {
-  if (filters.userName) {
-    const lastModifiedByName = item.lastModifiedByName || "";
-    const createdByName = item.createdByName || "";
-    if (
-      !lastModifiedByName
-        .toLowerCase()
-        .includes(filters.userName.toLowerCase()) &&
-      !createdByName.toLowerCase().includes(filters.userName.toLowerCase())
-    ) {
-      return false;
-    }
-  }
-
-  const from = normalizeDate(filters.dateFrom);
-  const to = normalizeDate(filters.dateTo);
-
-  if (from || to) {
-    const itemModifiedDate = item.lastModifiedDate
-      ? new Date(item.lastModifiedDate)
-      : null;
-    const itemCreatedDate = item.createdDate
-      ? new Date(item.createdDate)
-      : null;
-    // Usa a data mais recente para filtro. (Ex: Se Luiz criou objeto em 1850, mas Aleixo mexeu no objeto em 2020, esse objeto passa,
-    // devemos colocar o lastmodifiedname no front.)
-    const itemDate = itemModifiedDate || itemCreatedDate;
-    if (!itemDate || Number.isNaN(itemDate.getTime())) return false;
-    if (from && itemDate < from) return false;
-    if (to && itemDate > to) return false;
-  }
-  return true;
-}
+import { MetadataComponent } from "../domain/metadata/entities/MetadataComponent.js";
+import { MetadataScanFilter } from "../domain/metadata/entities/MetadataScanFilter.js";
 
 function toArray(
   res: MetadataFileProperties[] | MetadataFileProperties | null,
@@ -49,13 +14,13 @@ function toArray(
 
 export async function scanMetadata(
   conn: Connection,
-  filters: MetadataScanFilters,
-): Promise<MetadataFileProperties[]> {
+  filters: MetadataScanFilter,
+): Promise<MetadataComponent[]> {
   const types = filters.types.filter(Boolean);
   if (types.length === 0) return [];
 
   const batches = chunk(types, 3);
-  const results: MetadataFileProperties[] = [];
+  const results: MetadataComponent[] = [];
 
   for (const batch of batches) {
     const queries: { type: string; folder?: string }[] = [];
@@ -69,7 +34,7 @@ export async function scanMetadata(
     const batchResults = await conn.metadata.list(queries);
     const items = toArray(batchResults);
     for (const item of items) {
-      if (matchesFilters(item, filters)) {
+      if (filters.matches(new MetadataComponent(item))) {
         results.push(item);
       }
     }
