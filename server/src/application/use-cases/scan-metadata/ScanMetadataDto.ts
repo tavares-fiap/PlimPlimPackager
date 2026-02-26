@@ -1,4 +1,4 @@
-export type ScanMetadataDto = {
+export type ScanMetadataFilterDto = {
   readonly types: string[];
   readonly userName?: string;
   readonly startDate: Date;
