@@ -1,19 +1,23 @@
+import { FromGreaterThenToError } from "../../shared/errors/DomainError";
+
 export class DateRange {
   private constructor(
     public readonly from: Date,
     public readonly to: Date,
   ) {
-    this.validate();
+    this.isValid();
   }
 
   static create(from: Date, to: Date): DateRange {
-    return new DateRange(from, to);
+    const dateRange = new DateRange(from, to);
+    if (!dateRange.isValid()) {
+      throw new FromGreaterThenToError();
+    }
+    return dateRange;
   }
 
-  private validate() {
-    if (this.to < this.from) {
-      throw new Error("fromDate cannot be greater than toDate.");
-    }
+  private isValid(): boolean {
+    return this.to >= this.from;
   }
 
   contains(date: Date): boolean {
