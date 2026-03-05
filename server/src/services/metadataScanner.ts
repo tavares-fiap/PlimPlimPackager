@@ -14,7 +14,7 @@ function toArray(
 
 export async function scanMetadata(
   conn: Connection,
-  filters: MetadataScanFilter,
+  filters: MetadataScanFilters,
 ): Promise<MetadataComponent[]> {
   const types = filters.types.filter(Boolean);
   if (types.length === 0) return [];

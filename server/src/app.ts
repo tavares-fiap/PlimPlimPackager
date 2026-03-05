@@ -1,12 +1,13 @@
 import express from "express";
 import session from "express-session";
 import cors from "cors";
-import { authRouter } from "./routes/auth.js";
-import { apiRouter } from "./routes/api.js";
+
 import { env } from "./utils/env.js";
 import { requestContext } from "./middleware/requestContext.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { logger, serializeError } from "./utils/logger.js";
+import { authRouter } from "./presentation/routes/auth.js";
+import { apiRouter } from "./presentation/routes/api.js";
 
 declare module "express-session" {
   interface SessionData {
@@ -26,8 +27,8 @@ export function createApp() {
   app.use(
     cors({
       origin: env.corsOrigin,
-      credentials: true
-    })
+      credentials: true,
+    }),
   );
 
   app.use(requestContext);
@@ -43,25 +44,32 @@ export function createApp() {
       cookie: {
         httpOnly: true,
         sameSite: "lax",
-        secure: env.nodeEnv === "production"
-      }
-    })
+        secure: env.nodeEnv === "production",
+      },
+    }),
   );
 
   app.use("/auth", authRouter);
   app.use("/api", apiRouter);
 
-  app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    const log = req.log ?? logger;
-    log.error(
-      {
-        err: serializeError(err),
-        requestId: req.requestId
-      },
-      "Unhandled error"
-    );
-    res.status(500).json({ error: "Internal server error" });
-  });
+  app.use(
+    (
+      err: unknown,
+      req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction,
+    ) => {
+      const log = req.log ?? logger;
+      log.error(
+        {
+          err: serializeError(err),
+          requestId: req.requestId,
+        },
+        "Unhandled error",
+      );
+      res.status(500).json({ error: "Internal server error" });
+    },
+  );
 
   return app;
 }
