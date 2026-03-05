@@ -3,11 +3,13 @@
     "dev": "concurrently -n SERVER,CLIENT -c auto \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
-
     "build": "npm --prefix server run build && npm --prefix client run build",
     "start": "npm --prefix server run start"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"
+  },
+  "dependencies": {
+    "joi": "^18.0.2"
   }
 }

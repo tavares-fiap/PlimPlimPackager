@@ -3,7 +3,7 @@ import { MetadataScanFilter } from "../../../domain/metadata/entities/MetadataSc
 import { DateRange } from "../../../domain/metadata/value-objects/DateRange";
 import { InvalidMaxDateRangeError } from "../../../domain/shared/errors/DomainError";
 import { MetadataProvider } from "../../ports/MetadataProvider";
-import { ScanMetadataFilterDto } from "./ScanMetadataDto";
+import { ScanMetadataFilterDto } from "../../dto/scan-metadata.dto";
 
 export class ScanMetadata {
   constructor(private readonly metadataProvider: MetadataProvider) {}
