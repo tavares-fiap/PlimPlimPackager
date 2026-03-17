@@ -1,3 +1,3 @@
 export interface IGeneratepackageXmlController {
-  execute(req: any, res: any): Promise<string>;
+  execute(req: any, res: any): Promise<void>;
 }
