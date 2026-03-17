@@ -21,6 +21,7 @@ declare module "express-session" {
 
 export function createApp() {
   const app = express();
+  const isProduction = env.nodeEnv === "production";
 
   app.set("trust proxy", 1);
 
@@ -43,8 +44,9 @@ export function createApp() {
       saveUninitialized: false,
       cookie: {
         httpOnly: true,
-        sameSite: "lax",
-        secure: env.nodeEnv === "production",
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "lax",
+        maxAge: isProduction ? 1000 * 60 * 60 * 8 : 1000 * 60 * 60 * 24,
       },
     }),
   );

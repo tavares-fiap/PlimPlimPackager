@@ -64,11 +64,14 @@ npm install
 3. Configure as variáveis de ambiente (`.env`):
 
 ```env
+SESSION_SECRET=Gm2kQ1wNf8rT4xPz9mVh7cLb3sYd6JqA5uEe0nKiR
 SF_CLIENT_ID=seu_client_id
 SF_CLIENT_SECRET=seu_client_secret
 SF_REDIRECT_URI=http://localhost:3000/oauth2/callback
 
 ```
+
+> 🔐 **Segurança:** Use um `SESSION_SECRET` forte (32+ caracteres aleatórios), diferente por ambiente, e faça rotação periódica (ex.: a cada 90 dias ou imediatamente em caso de suspeita de vazamento).
 
 4. Inicie a aplicação:
 
