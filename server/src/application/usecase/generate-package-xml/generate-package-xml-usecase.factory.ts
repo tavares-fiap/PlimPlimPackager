@@ -1,6 +1,6 @@
-import { GeneratePackageXmlServicesFactory } from "../../../domain/services/generate-package-xml/generate-package-xml-services.factory";
-import { GeneratePackageXmlUseCase } from "./generate-package-xml.usecase";
-import { IGeneratePackageXmlUsecase } from "./i-generate-package-xml-usecase";
+import { GeneratePackageXmlServicesFactory } from "../../../domain/services/generate-package-xml/generate-package-xml-services.factory.js";
+import { GeneratePackageXmlUseCase } from "./generate-package-xml.usecase.js";
+import { IGeneratePackageXmlUsecase } from "./i-generate-package-xml-usecase.js";
 
 export class GeneratePackageXmlUsecaseFactory {
   public static create(): IGeneratePackageXmlUsecase {

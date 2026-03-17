@@ -1,7 +1,7 @@
 import { create } from "xmlbuilder2";
-import { PackageItem } from "../../entities/dto/generate-package-xml.dto";
-import { IGeneratePackageXmlServices } from "./i-generate-package-xml-services";
-import { env } from "../../../utils/env";
+import { PackageItem } from "../../entities/dto/generate-package-xml.dto.js";
+import { IGeneratePackageXmlServices } from "./i-generate-package-xml-services.js";
+import { env } from "../../../utils/env.js";
 
 export class GeneratePackageXmlServices implements IGeneratePackageXmlServices {
   generatePackageXml(packageItems: PackageItem[]): Promise<string> {

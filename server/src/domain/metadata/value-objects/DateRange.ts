@@ -1,4 +1,4 @@
-import { FromGreaterThenToError } from "../../shared/errors/DomainError";
+import { FromGreaterThenToError } from "../../shared/errors/DomainError.js";
 
 export class DateRange {
   private constructor(

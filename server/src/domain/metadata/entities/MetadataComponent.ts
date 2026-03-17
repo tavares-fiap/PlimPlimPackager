@@ -1,4 +1,4 @@
-import { RequiredFieldError } from "../../shared/errors/DomainError";
+import { RequiredFieldError } from "../../shared/errors/DomainError.js";
 
 export type MetadataComponentProps = {
   readonly id: string;

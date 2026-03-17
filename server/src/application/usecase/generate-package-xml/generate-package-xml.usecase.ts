@@ -1,5 +1,5 @@
-import { PackageItem } from "../../../domain/entities/dto/generate-package-xml.dto";
-import { IGeneratePackageXmlServices } from "../../../domain/services/generate-package-xml/i-generate-package-xml-services";
+import { PackageItem } from "../../../domain/entities/dto/generate-package-xml.dto.js";
+import { IGeneratePackageXmlServices } from "../../../domain/services/generate-package-xml/i-generate-package-xml-services.js";
 
 export class GeneratePackageXmlUseCase {
   constructor(

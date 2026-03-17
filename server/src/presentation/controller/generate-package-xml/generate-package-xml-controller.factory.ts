@@ -1,5 +1,5 @@
-import GeneratePackageXmlUsecaseFactory from "../../../application/usecase/generate-package-xml/generate-package-xml-usecase.factory";
-import { GeneratePackageXmlController } from "./generate-package-xml.controller";
+import GeneratePackageXmlUsecaseFactory from "../../../application/usecase/generate-package-xml/generate-package-xml-usecase.factory.js";
+import { GeneratePackageXmlController } from "./generate-package-xml.controller.js";
 
 export class GeneratePackageXmlControllerFactory {
   public static create() {

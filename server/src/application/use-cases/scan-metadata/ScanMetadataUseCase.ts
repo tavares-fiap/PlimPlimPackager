@@ -1,9 +1,9 @@
-import { MetadataComponent } from "../../../domain/metadata/entities/MetadataComponent";
-import { MetadataScanFilter } from "../../../domain/metadata/entities/MetadataScanFilter";
-import { DateRange } from "../../../domain/metadata/value-objects/DateRange";
-import { InvalidMaxDateRangeError } from "../../../domain/shared/errors/DomainError";
-import { MetadataProvider } from "../../ports/MetadataProvider";
-import { ScanMetadataFilterDto } from "../../dto/scan-metadata.dto";
+import { MetadataComponent } from "../../../domain/metadata/entities/MetadataComponent.js";
+import { MetadataScanFilter } from "../../../domain/metadata/entities/MetadataScanFilter.js";
+import { DateRange } from "../../../domain/metadata/value-objects/DateRange.js";
+import { InvalidMaxDateRangeError } from "../../../domain/shared/errors/DomainError.js";
+import { MetadataProvider } from "../../ports/MetadataProvider.js";
+import { ScanMetadataFilterDto } from "../../dto/scan-metadata.dto.js";
 
 export class ScanMetadata {
   constructor(private readonly metadataProvider: MetadataProvider) {}
