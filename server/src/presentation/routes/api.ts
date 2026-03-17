@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { post as generatePackageXml } from "./generate-package-xml/post";
-import { getConnection } from "../../services/salesforce";
-import { scanMetadata } from "../../services/metadataScanner";
+import { post as generatePackageXml } from "./generate-package-xml/post.js";
+import { getConnection } from "../../services/salesforce.js";
+import { scanMetadata } from "../../services/metadataScanner.js";
 
 export const apiRouter = Router();
 

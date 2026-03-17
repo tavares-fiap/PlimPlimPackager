@@ -1,6 +1,6 @@
-import { RequiredFieldError } from "../../shared/errors/DomainError";
-import { DateRange } from "../value-objects/DateRange";
-import { MetadataComponent } from "./MetadataComponent";
+import { RequiredFieldError } from "../../shared/errors/DomainError.js";
+import { DateRange } from "../value-objects/DateRange.js";
+import { MetadataComponent } from "./MetadataComponent.js";
 
 export type MetadataScanFilters = {
   readonly userName?: string;

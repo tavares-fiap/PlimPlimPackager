@@ -1,6 +1,6 @@
-import { IGeneratePackageXmlUsecase } from "../../../application/usecase/generate-package-xml/i-generate-package-xml-usecase";
-import { PackageItem } from "../../../domain/entities/dto/generate-package-xml.dto";
-import { IGeneratepackageXmlController } from "./i-generate-package-xml-controller";
+import { IGeneratePackageXmlUsecase } from "../../../application/usecase/generate-package-xml/i-generate-package-xml-usecase.js";
+import { PackageItem } from "../../../domain/entities/dto/generate-package-xml.dto.js";
+import { IGeneratepackageXmlController } from "./i-generate-package-xml-controller.js";
 
 export class GeneratePackageXmlController implements IGeneratepackageXmlController {
   constructor(private readonly usecase: IGeneratePackageXmlUsecase) {}

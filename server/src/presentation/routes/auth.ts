@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { createOAuth2 } from "../../services/salesforce";
+import { createOAuth2 } from "../../services/salesforce.js";
 
 export const authRouter = Router();
 
