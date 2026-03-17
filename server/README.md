@@ -25,3 +25,24 @@ node server/dist/index.js
 ```
 
 Se houver import relativo sem `.js`, o Node pode falhar na subida do servidor por não resolver o módulo compilado em `dist/`.
+
+## Configuração de ambiente (segurança de sessão)
+
+A variável `SESSION_SECRET` é obrigatória para subir o servidor e deve conter um valor forte e aleatório.
+
+### Exemplo de `.env`
+
+```env
+SESSION_SECRET=Gm2kQ1wNf8rT4xPz9mVh7cLb3sYd6JqA5uEe0nKiR
+SF_CLIENT_ID=seu_client_id
+SF_CLIENT_SECRET=seu_client_secret
+SF_REDIRECT_URI=http://localhost:3000/oauth2/callback
+```
+
+### Boas práticas
+
+- Use pelo menos 32 caracteres aleatórios.
+- Não reutilize o segredo entre ambientes (dev, staging, produção).
+- Armazene o valor em um gerenciador de segredos (por exemplo, AWS Secrets Manager, Vault ou equivalente).
+- Faça rotação periódica (por exemplo, a cada 90 dias) e após qualquer suspeita de exposição.
+- Em rotação, faça deploy coordenado para evitar invalidação inesperada de sessões ativas.
