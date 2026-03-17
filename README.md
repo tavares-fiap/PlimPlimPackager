@@ -25,7 +25,7 @@ O projeto é dividido em **frontend + backend + proxy local do Vite**:
 [ Express API (server) ]
     |- sessão (express-session)
     |- OAuth Salesforce (jsforce)
-    |- scan Metadata API (listMetadata)
+    |- scan Metadata API (presentation route -> service)
     '- geração de package.xml
 ```
 
@@ -99,11 +99,17 @@ npm start       # inicia backend compilado
 6. Backend redireciona para `http://localhost:8080/?login=success`.
 7. Frontend valida sessão em **`GET /api/session`**.
 8. Com sessão válida, frontend chama:
-   - **`POST /api/scan`** para listar metadados filtrados.
+   - **`POST /api/scan`** para listar metadados filtrados (via `presentation/routes/scan/post.ts` + `services/metadataScanner.ts`).
    - **`POST /api/generate-xml`** para gerar e baixar `package.xml`.
 9. Logout: **`POST /auth/logout`** destrói a sessão atual.
 
 ---
+
+### Decisão arquitetural do scan
+
+- Caminho oficial do scan: **rota de apresentação (`presentation/routes/scan/post.ts`) + serviço de infraestrutura (`services/metadataScanner.ts`)**.
+- O fluxo de scan **não** usa camada de use case/ports neste momento.
+- Módulos legados de `application/use-cases/scan-metadata`, `application/dto/scan-metadata.dto.ts` e ports relacionados foram removidos por não uso.
 
 ## 📌 Status atual
 
