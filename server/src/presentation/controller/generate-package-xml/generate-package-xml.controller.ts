@@ -1,29 +1,41 @@
 import { IGeneratePackageXmlUsecase } from "../../../application/usecase/generate-package-xml/i-generate-package-xml-usecase";
+import { PackageItem } from "../../../domain/entities/dto/generate-package-xml.dto";
 import { IGeneratepackageXmlController } from "./i-generate-package-xml-controller";
 
 export class GeneratePackageXmlController implements IGeneratepackageXmlController {
   constructor(private readonly usecase: IGeneratePackageXmlUsecase) {}
 
-  execute(req: any, res: any): Promise<string> {
+  async execute(req: any, res: any): Promise<void> {
     const { items } = req.body || {};
-    if (!Array.isArray(items) || items.length === 0) {
+    if (!this.isValidItems(items)) {
       res.status(400).json({ error: "items must be a non-empty array" });
-      throw new Error("Invalid input: items must be a non-empty array");
+      return;
     }
-    const test = [
-      {
-        type: "CustomObject",
-        member: "MyObject__c_member",
-        fullName: "MyObject__c_fullname",
-        apiName: "MyObject__c_apiname",
-      },
-      {
-        type: "ApexClass",
-        member: "MyClass",
-        fullName: "MyClass",
-        apiName: "MyClass",
-      },
-    ];
-    return this.usecase.execute(test);
+
+    const xml = await this.usecase.execute(items);
+    res.json({ xml });
+  }
+
+  private isValidItems(items: unknown): items is PackageItem[] {
+    if (!Array.isArray(items) || items.length === 0) {
+      return false;
+    }
+
+    return items.every((item) => {
+      if (!item || typeof item !== "object") {
+        return false;
+      }
+
+      const packageItem = item as PackageItem;
+      const hasType =
+        typeof packageItem.type === "string" && packageItem.type.trim().length > 0;
+      const hasMember = [
+        packageItem.member,
+        packageItem.fullName,
+        packageItem.apiName,
+      ].some((value) => typeof value === "string" && value.trim().length > 0);
+
+      return hasType && hasMember;
+    });
   }
 }
