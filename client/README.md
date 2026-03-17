@@ -1,73 +1,44 @@
-# Welcome to your Lovable project
+# Client (frontend)
 
-## Project info
+Frontend React/Vite do PlimPlimPackager.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Papel no monorepo
 
-## How can I edit this code?
+- Renderiza a interface de autenticação, filtros, tabela de resultados e geração de XML.
+- Em desenvolvimento, usa proxy do Vite para encaminhar chamadas para o backend:
+  - `/api/*` → `http://localhost:3001/api/*`
+  - `/auth/*` → `http://localhost:3001/auth/*`
 
-There are several ways of editing your application.
+## Comandos corretos
 
-**Use Lovable**
+> Execute os comandos a partir da **raiz do monorepo**.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```bash
+npm run dev            # sobe client + server em paralelo
+npm run dev:client     # sobe apenas frontend (porta 8080)
+npm run dev:server     # sobe apenas backend (porta 3001)
+npm run build          # build de client + server
+npm start              # inicia backend compilado
 ```
 
-**Edit a file directly in GitHub**
+## Comandos locais do pacote `client/`
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+Se necessário, você também pode rodar comandos diretamente neste pacote:
 
-**Use GitHub Codespaces**
+```bash
+npm --prefix client run dev
+npm --prefix client run build
+npm --prefix client run test
+npm --prefix client run lint
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Dependências de runtime
 
-## What technologies are used for this project?
+O frontend depende do backend para:
 
-This project is built with:
+- `GET /api/session`
+- `POST /api/scan`
+- `POST /api/generate-xml`
+- `GET /auth/login`
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Sem backend ativo e sessão válida, a UI entra em estado desconectado.

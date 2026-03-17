@@ -2,90 +2,139 @@
 
 > **"Vale a pena migrar de novo!"**
 
-O **PlimPlimPackager** é uma ferramenta de produtividade desenvolvida para o time técnico de **Preços da Globo**. Ele automatiza a criação de arquivos `package.xml` para migrações via Metadata API, filtrando alterações específicas por **usuário** e **período de tempo**.
+Ferramenta web para montar `package.xml` de deploy Salesforce com base em alterações recentes de metadados por tipo, usuário e período.
 
 ---
 
-## 🚀 O Problema
+## 🧱 Arquitetura real (monorepo)
 
-Gerar um `package.xml` manualmente após uma sprint de desenvolvimento é um processo lento e suscetível a erros. O desenvolvedor precisa lembrar de cada campo, classe ou layout que alterou para garantir que nada fique de fora do pacote de deploy.
+O projeto é dividido em **frontend + backend + proxy local do Vite**:
 
-## ✨ A Solução
+```text
+[ Browser ]
+    |
+    | http://localhost:8080
+    v
+[ Vite Dev Server (client) ]
+    |  \
+    |   \-- serve SPA React
+    |
+    +--> proxy /api  ----> http://localhost:3001/api
+    +--> proxy /auth ----> http://localhost:3001/auth
 
-O PlimPlimPackager se conecta à sua Org Salesforce, varre os metadados e identifica automaticamente o que foi modificado com base em:
+[ Express API (server) ]
+    |- sessão (express-session)
+    |- OAuth Salesforce (jsforce)
+    |- scan Metadata API (listMetadata)
+    '- geração de package.xml
+```
 
-1. **Nome do Desenvolvedor** (Last Modified By)
-2. **Intervalo de Datas** (Data de Início e Fim)
-3. **Tipos de Metadados selecionados** (ApexClass, CustomField, Layout, etc.)
+### Componentes
 
-O resultado é um arquivo `package.xml` pronto para ser usado com **Salesforce CLI**, **Ant Migration Tool** ou **Workbench**.
+- **`client/` (React + Vite + TypeScript)**
+  - UI para autenticar, filtrar, escanear e gerar XML.
+  - Chama `fetch("/api/*")` e `window.location.href = "/auth/login"`.
+- **`server/` (Express + TypeScript + jsforce)**
+  - Mantém sessão OAuth em cookie HttpOnly.
+  - Expõe rotas de autenticação e API de negócio.
+- **Proxy do Vite (`client/vite.config.ts`)**
+  - Redireciona `/api` e `/auth` para `http://localhost:3001`, evitando CORS no fluxo local.
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
-
-- **Node.js** (Runtime)
-- **JSforce** (Interface com Salesforce APIs)
-- **Express** (Servidor Web)
-- **Metadata API** (Core da solução)
-- **OAuth 2.0** (Autenticação segura via Connected App)
-
----
-
-## 📋 Como Funciona (Arquitetura)
-
-A ferramenta utiliza o método `listMetadata()` da **Salesforce Metadata API** para recuperar as propriedades dos arquivos (`FileProperties`). Ao contrário do _Setup Audit Trail_, que é baseado em logs de texto, o PlimPlimPackager lê o estado real dos componentes na Org, garantindo que os **API Names** estejam 100% corretos.
-
----
-
-## ⚙️ Configuração Local
+## 🚀 Como rodar localmente
 
 ### Pré-requisitos
 
-- Node.js v18+
-- Um **Connected App** criado no Salesforce com as devidas permissões de API.
+- Node.js 18+
+- Connected App no Salesforce com OAuth habilitado
 
 ### Instalação
 
-1. Clone o repositório:
-
-```bash
-git clone https://github.com/seu-usuario/PlimPlimPackager.git
-
-```
-
-2. Instale as dependências:
-
 ```bash
 npm install
-
+npm --prefix server install
+npm --prefix client install
 ```
 
-3. Configure as variáveis de ambiente (`.env`):
+### Configuração de ambiente
+
+Copie `server/.env.example` para `server/.env` e ajuste os valores.
 
 ```env
-SESSION_SECRET=Gm2kQ1wNf8rT4xPz9mVh7cLb3sYd6JqA5uEe0nKiR
-SF_CLIENT_ID=seu_client_id
-SF_CLIENT_SECRET=seu_client_secret
-SF_REDIRECT_URI=http://localhost:3000/oauth2/callback
-
+PORT=3001
+SESSION_SECRET=<segredo_longo_e_aleatorio>
+SF_CLIENT_ID=<consumer_key_connected_app>
+SF_CLIENT_SECRET=<consumer_secret_connected_app>
+SF_REDIRECT_URI=http://localhost:3001/auth/callback
+SF_LOGIN_URL=https://login.salesforce.com
+SF_API_VERSION=58.0
+CORS_ORIGIN=http://localhost:8080
+NODE_ENV=development
+LOG_LEVEL=info
+SERVICE_NAME=plimplimpackager-server
+REQUEST_ID_HEADER=x-request-id
+MAX_DATE_RANGE_DAYS=90
 ```
 
-> 🔐 **Segurança:** Use um `SESSION_SECRET` forte (32+ caracteres aleatórios), diferente por ambiente, e faça rotação periódica (ex.: a cada 90 dias ou imediatamente em caso de suspeita de vazamento).
+> `SESSION_SECRET`, `SF_CLIENT_ID`, `SF_CLIENT_SECRET` e `SF_REDIRECT_URI` são obrigatórias para subir o backend.
 
-4. Inicie a aplicação:
+### Comandos principais
 
 ```bash
-npm start
-
+npm run dev     # sobe client + server juntos
+npm run build   # build dos dois pacotes
+npm start       # inicia backend compilado
 ```
+
+---
+
+## 🔐 OAuth Salesforce (fluxo fim-a-fim)
+
+1. Usuário clica em **Conectar** na UI.
+2. Frontend redireciona para **`GET /auth/login`**.
+3. Backend gera URL OAuth do Salesforce (`scope: api refresh_token`) e redireciona para login/consentimento.
+4. Salesforce redireciona para **`GET /auth/callback?code=...`**.
+5. Backend troca `code` por token via jsforce e salva em sessão (`accessToken`, `instanceUrl`, `refreshToken`).
+6. Backend redireciona para `http://localhost:8080/?login=success`.
+7. Frontend valida sessão em **`GET /api/session`**.
+8. Com sessão válida, frontend chama:
+   - **`POST /api/scan`** para listar metadados filtrados.
+   - **`POST /api/generate-xml`** para gerar e baixar `package.xml`.
+9. Logout: **`POST /auth/logout`** destrói a sessão atual.
+
+---
+
+## 📌 Status atual
+
+### ✅ Funcionalidades estáveis
+
+- Login OAuth com Salesforce e persistência de sessão no backend.
+- Verificação de sessão no carregamento da SPA.
+- Scan de metadados por tipos selecionados.
+- Filtro por nome de desenvolvedor (created/last modified by).
+- Filtro por período e validação de range no frontend.
+- Geração e download de `package.xml` com agrupamento por tipo e ordenação.
+
+### 🟡 Funcionalidades parciais
+
+- Limite de período: frontend aplica 90 dias; backend expõe `MAX_DATE_RANGE_DAYS`, mas ainda não valida esse limite na rota de scan.
+- Callback OAuth redireciona para URL fixa de frontend (`http://localhost:8080`), sem variável dedicada para múltiplos ambientes.
+
+### ⏳ Pendentes / melhorias recomendadas
+
+- Cobertura de testes automatizados (backend e frontend).
+- Estratégia de armazenamento de sessão para produção (ex.: Redis) em vez de memória padrão.
+- Endpoint/ação de logout integrado na interface.
+- Hardening de produção: cookies `secure`, domínio HTTPS e configuração de reverse proxy.
 
 ---
 
 ## 🛡️ Segurança
 
-- **Zero Persistência:** Não armazenamos metadados ou credenciais em bancos de dados. Todo o processamento é feito em memória durante a sessão do usuário.
-- **OAuth 2.0:** A autenticação é feita diretamente nos servidores do Salesforce, seguindo as melhores práticas de segurança da plataforma.
+- Tokens OAuth ficam na sessão de servidor (não em localStorage).
+- Cookie de sessão é `httpOnly`.
+- Validação de segredo fraco para `SESSION_SECRET` no bootstrap do backend.
 
 ---
 
