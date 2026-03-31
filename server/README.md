@@ -53,8 +53,7 @@ SF_REDIRECT_URI=http://localhost:3000/oauth2/callback
 O endpoint `POST /api/scan` usa oficialmente o fluxo:
 
 1. `src/presentation/routes/api.ts` (binding da rota)
-2. `src/presentation/routes/scan/post.ts` (handler HTTP do scan)
-3. `src/services/metadataScanner.ts` (execução do scan via `jsforce`)
+2. `src/services/metadataScanner.ts` (execução do scan via `jsforce`)
 
 Não há, por decisão atual, camada de `use-case`/`ports` para scan.
 Módulos órfãos previamente existentes nessa direção foram removidos.
