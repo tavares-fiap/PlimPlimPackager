@@ -46,3 +46,14 @@ SF_REDIRECT_URI=http://localhost:3000/oauth2/callback
 - Armazene o valor em um gerenciador de segredos (por exemplo, AWS Secrets Manager, Vault ou equivalente).
 - Faça rotação periódica (por exemplo, a cada 90 dias) e após qualquer suspeita de exposição.
 - Em rotação, faça deploy coordenado para evitar invalidação inesperada de sessões ativas.
+
+
+## Caminho oficial do endpoint de scan
+
+O endpoint `POST /api/scan` usa oficialmente o fluxo:
+
+1. `src/presentation/routes/api.ts` (binding da rota)
+2. `src/services/metadataScanner.ts` (execução do scan via `jsforce`)
+
+Não há, por decisão atual, camada de `use-case`/`ports` para scan.
+Módulos órfãos previamente existentes nessa direção foram removidos.
