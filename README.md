@@ -2,7 +2,7 @@
 
 > **"Vale a pena migrar de novo!"**
 
-Ferramenta web para montar `package.xml` de deploy Salesforce com base em alterações recentes de metadados por tipo, usuário e período.
+Ferramenta web para montar `package.xml` de deploy Salesforce com base em alterações recentes de metadados por tipo, usuário e período. Suporta 23 tipos de metadata organizados em 7 categorias (Apex/Código, Automação, Schema/Dados, Interface/UX, Segurança/Acesso, Integração, Relatórios/Comunicação).
 
 ---
 
@@ -111,7 +111,7 @@ npm start       # inicia backend compilado
 
 - Login OAuth com Salesforce e persistência de sessão no backend.
 - Verificação de sessão no carregamento da SPA.
-- Scan de metadados por tipos selecionados.
+- Scan de metadados por tipos selecionados: 23 tipos em 7 categorias, com seletor agrupado por categoria (seleção individual, por categoria inteira ou todos de uma vez).
 - Filtro por nome de desenvolvedor (created/last modified by).
 - Filtro por período e validação de range no frontend.
 - Geração e download de `package.xml` com agrupamento por tipo e ordenação.
@@ -123,7 +123,6 @@ npm start       # inicia backend compilado
 
 ### ⏳ Pendentes / melhorias recomendadas
 
-- Cobertura de testes automatizados (backend e frontend).
 - Estratégia de armazenamento de sessão para produção (ex.: Redis) em vez de memória padrão.
 - Endpoint/ação de logout integrado na interface.
 - Hardening de produção: cookies `secure`, domínio HTTPS e configuração de reverse proxy.
