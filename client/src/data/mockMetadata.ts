@@ -1,6 +1,7 @@
 export interface MetadataItem {
   id: string;
   apiName: string;
+  // string (not MetadataType) to accept API values outside the known list
   type: string;
   status: "Created" | "Changed";
   lastModifiedBy: string;
@@ -84,7 +85,7 @@ export const ALL_METADATA_TYPES: MetadataType[] = METADATA_CATEGORIES.flatMap(
 
 export function getBadgeClass(type: string): string {
   const category = METADATA_CATEGORIES.find((cat) =>
-    (cat.types as string[]).includes(type),
+    cat.types.some((t) => t === type),
   );
   return category?.badgeClass ?? "badge-type-default";
 }
