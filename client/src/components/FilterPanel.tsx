@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Search, CalendarIcon, ScanSearch } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -16,7 +15,8 @@ import {
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
-import { MetadataType, METADATA_TYPE_OPTIONS } from "@/data/mockMetadata";
+import { MetadataType } from "@/data/mockMetadata";
+import MetadataTypeSelector from "@/components/MetadataTypeSelector";
 
 interface FilterPanelProps {
   developerName: string;
@@ -31,14 +31,6 @@ interface FilterPanelProps {
   scanning: boolean;
 }
 
-const typeColorMap: Record<MetadataType, string> = {
-  ApexClass: "badge-type-apex",
-  CustomField: "badge-type-field",
-  Flow: "badge-type-flow",
-  Layout: "badge-type-layout",
-  CustomObject: "badge-type-object",
-};
-
 const FilterPanel = ({
   developerName,
   onDeveloperNameChange,
@@ -51,14 +43,6 @@ const FilterPanel = ({
   onScan,
   scanning,
 }: FilterPanelProps) => {
-  const toggleType = (type: MetadataType) => {
-    if (selectedTypes.includes(type)) {
-      onSelectedTypesChange(selectedTypes.filter((t) => t !== type));
-    } else {
-      onSelectedTypesChange([...selectedTypes, type]);
-    }
-  };
-
   return (
     <div className="glass-surface rounded-lg p-5 space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -125,22 +109,10 @@ const FilterPanel = ({
           <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
             Tipos de Metadados
           </label>
-          <div className="flex flex-wrap gap-2">
-            {METADATA_TYPE_OPTIONS.map((type) => (
-              <button
-                key={type}
-                onClick={() => toggleType(type)}
-                className={cn(
-                  "px-3 py-1.5 rounded-md text-xs font-medium transition-all border",
-                  selectedTypes.includes(type)
-                    ? `${typeColorMap[type]} border-current`
-                    : "bg-secondary text-muted-foreground border-border hover:text-foreground",
-                )}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
+          <MetadataTypeSelector
+            selectedTypes={selectedTypes}
+            onSelectedTypesChange={onSelectedTypesChange}
+          />
         </div>
       </div>
 
