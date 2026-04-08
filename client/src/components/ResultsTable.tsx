@@ -11,7 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { MetadataItem, MetadataType } from "@/data/mockMetadata";
+import { MetadataItem, getBadgeClass } from "@/data/mockMetadata";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -21,13 +21,6 @@ interface ResultsTableProps {
   onSelectionChange: (ids: Set<string>) => void;
 }
 
-const typeClassMap: Record<MetadataType, string> = {
-  ApexClass: "badge-type-apex",
-  CustomField: "badge-type-field",
-  Flow: "badge-type-flow",
-  Layout: "badge-type-layout",
-  CustomObject: "badge-type-object",
-};
 
 const ResultsTable = ({
   data,
@@ -147,7 +140,7 @@ const ResultsTable = ({
               </TableCell>
               <TableCell>
                 <span
-                  className={`inline-block px-2.5 py-1 rounded-md text-xs font-medium ${typeClassMap[item.type]}`}
+                  className={`inline-block px-2.5 py-1 rounded-md text-xs font-medium ${getBadgeClass(item.type)}`}
                 >
                   {item.type}
                 </span>
