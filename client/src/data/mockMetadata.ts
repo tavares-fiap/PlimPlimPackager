@@ -1,7 +1,7 @@
 export interface MetadataItem {
   id: string;
   apiName: string;
-  type: MetadataType;
+  type: string;
   status: "Created" | "Changed";
   lastModifiedBy: string;
   createdBy: string;
@@ -11,18 +11,83 @@ export interface MetadataItem {
 
 export type MetadataType =
   | "ApexClass"
-  | "CustomField"
+  | "ApexTrigger"
+  | "ApexPage"
+  | "ApexComponent"
   | "Flow"
+  | "WorkflowRule"
+  | "CustomObject"
+  | "CustomField"
+  | "CustomMetadata"
   | "Layout"
-  | "CustomObject";
+  | "FlexiPage"
+  | "CustomTab"
+  | "CustomApplication"
+  | "PermissionSet"
+  | "PermissionSetGroup"
+  | "Profile"
+  | "NamedCredential"
+  | "ConnectedApp"
+  | "ExternalDataSource"
+  | "RemoteSiteSetting"
+  | "Report"
+  | "Dashboard"
+  | "EmailTemplate";
 
-export const METADATA_TYPE_OPTIONS: MetadataType[] = [
-  "ApexClass",
-  "CustomField",
-  "Flow",
-  "Layout",
-  "CustomObject",
+export type MetadataCategory = {
+  label: string;
+  badgeClass: string;
+  types: MetadataType[];
+};
+
+export const METADATA_CATEGORIES: MetadataCategory[] = [
+  {
+    label: "Apex / Código",
+    badgeClass: "badge-type-apex",
+    types: ["ApexClass", "ApexTrigger", "ApexPage", "ApexComponent"],
+  },
+  {
+    label: "Automação",
+    badgeClass: "badge-type-flow",
+    types: ["Flow", "WorkflowRule"],
+  },
+  {
+    label: "Schema / Dados",
+    badgeClass: "badge-type-object",
+    types: ["CustomObject", "CustomField", "CustomMetadata"],
+  },
+  {
+    label: "Interface / UX",
+    badgeClass: "badge-type-layout",
+    types: ["Layout", "FlexiPage", "CustomTab", "CustomApplication"],
+  },
+  {
+    label: "Segurança / Acesso",
+    badgeClass: "badge-type-security",
+    types: ["PermissionSet", "PermissionSetGroup", "Profile"],
+  },
+  {
+    label: "Integração",
+    badgeClass: "badge-type-integration",
+    types: ["NamedCredential", "ConnectedApp", "ExternalDataSource", "RemoteSiteSetting"],
+  },
+  {
+    label: "Relatórios / Comun.",
+    badgeClass: "badge-type-report",
+    types: ["Report", "Dashboard", "EmailTemplate"],
+  },
 ];
+
+export const ALL_METADATA_TYPES: MetadataType[] = METADATA_CATEGORIES.flatMap(
+  (c) => c.types,
+);
+
+export function getBadgeClass(type: string): string {
+  const category = METADATA_CATEGORIES.find((cat) =>
+    (cat.types as string[]).includes(type),
+  );
+  return category?.badgeClass ?? "badge-type-default";
+}
 
 // export const mockMetadata: MetadataItem[] = [
 //   {
