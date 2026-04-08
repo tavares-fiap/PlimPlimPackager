@@ -65,12 +65,14 @@ const MetadataTypeSelector = ({
       >
         <div className="flex justify-between mb-3 pb-2 border-b border-border">
           <button
+            type="button"
             onClick={() => onSelectedTypesChange(ALL_METADATA_TYPES)}
             className="text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             Selecionar todos
           </button>
           <button
+            type="button"
             onClick={() => onSelectedTypesChange([])}
             className="text-xs text-muted-foreground hover:text-foreground transition-colors"
           >

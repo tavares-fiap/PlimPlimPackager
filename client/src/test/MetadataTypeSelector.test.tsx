@@ -115,6 +115,24 @@ describe("MetadataTypeSelector", () => {
     expect(onChange).toHaveBeenCalledWith([]);
   });
 
+  it("seleciona tipos faltantes de uma categoria quando parcialmente selecionada", () => {
+    const onChange = vi.fn();
+    render(
+      <MetadataTypeSelector
+        selectedTypes={["ApexClass"] as MetadataType[]}
+        onSelectedTypesChange={onChange}
+      />,
+    );
+    openPopover();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Apex / Código" }));
+    expect(onChange).toHaveBeenCalledWith([
+      "ApexClass",
+      "ApexTrigger",
+      "ApexPage",
+      "ApexComponent",
+    ]);
+  });
+
   it("seleciona todos os tipos ao clicar em 'Selecionar todos'", () => {
     const onChange = vi.fn();
     render(
