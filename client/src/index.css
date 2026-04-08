@@ -129,4 +129,20 @@
     background: hsl(var(--globo-purple) / 0.15);
     color: hsl(var(--globo-purple));
   }
+  .badge-type-security {
+    background: hsl(var(--globo-pink) / 0.15);
+    color: hsl(var(--globo-pink));
+  }
+  .badge-type-integration {
+    background: hsl(var(--globo-amber) / 0.15);
+    color: hsl(var(--globo-amber));
+  }
+  .badge-type-report {
+    background: hsl(15 75% 55% / 0.15);
+    color: hsl(15 75% 55%);
+  }
+  .badge-type-default {
+    background: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+  }
 }

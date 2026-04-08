@@ -8,7 +8,7 @@ import FloatingFooter from "@/components/FloatingFooter";
 import {
   MetadataItem,
   MetadataType,
-  METADATA_TYPE_OPTIONS,
+  ALL_METADATA_TYPES,
 } from "@/data/mockMetadata";
 import { downloadXml } from "@/lib/packageXml";
 import { useToast } from "@/hooks/use-toast";
@@ -25,7 +25,7 @@ const Index = () => {
   const [developerName, setDeveloperName] = useState("");
   const [dateRange, setDateRange] = useState<{ from?: Date; to?: Date }>({});
   const [selectedTypes, setSelectedTypes] = useState<MetadataType[]>([
-    ...METADATA_TYPE_OPTIONS,
+    ...ALL_METADATA_TYPES,
   ]);
 
   // Selection
